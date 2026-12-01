@@ -366,10 +366,11 @@ After configuring `.sops.yaml`, you can open a new file with sops:
 $ nix-shell -p sops --run "sops secrets/example.yaml"
 ```
 
-This will start your configured editor located at the `$EDITOR` environment variable.  
+This will start your configured editor located at the `$EDITOR` environment variable.
+When extracting an individual key from a YAML or JSON file, sops-nix expects a string value.
+Quote values such as `"1234"` and `"true"` that would otherwise be parsed as numbers or booleans.
 An example secret file might be:
 ```yaml
-# Files must always have a string value
 example-key: example-value
 # Nesting the key results in the creation of directories.
 # These directories will be owned by root:keys and have permissions 0751.
@@ -743,7 +744,7 @@ This is how it can be included in your `configuration.nix`:
 
 By default, sops-nix extracts a single key from yaml and json files. If you
 need the plain file instead of extracting a specific key from the input document,
-you can set `key` to an empty string.
+you can set `key` to an empty string. Values in the full document can retain their original types.
 
 For example, the input document `my-config.yaml` likes this:
 
