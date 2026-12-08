@@ -1055,7 +1055,7 @@ attacks, Age offers post-quantum keys. GPG and SSH keys are currently
 **not post-quantum safe**. First, explicit PQ Age keys must be generated:
 
 ```sh
-$ age-keygen -pq my_pq_age_key
+$ age-keygen -pq -o my_pq_age_key
 ```
 
 To tell if your existing Age keys use post-quantum cryptography, look at the
