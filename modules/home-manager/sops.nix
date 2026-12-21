@@ -450,7 +450,8 @@ in
           let
             systemctl = config.systemd.user.systemctlPath;
           in
-          ''
+          # The unit is only known to systemd once home-manager has linked and reloaded it.
+          lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
             systemdStatus=$(${systemctl} --user is-system-running 2>&1 || true)
 
             if [[ $systemdStatus == 'running' || $systemdStatus == 'degraded' ]]; then
