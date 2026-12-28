@@ -476,3 +476,14 @@ func TestRecurseSecretKeyErrorNamesTopLevelKey(t *testing.T) {
 		t.Errorf("error message %q does not name the full key 'a/b'", err.Error())
 	}
 }
+
+func TestWriteSecretsIgnoresUmask(t *testing.T) {
+	defer syscall.Umask(syscall.Umask(0o077))
+
+	dir := t.TempDir()
+	ok(t, writeSecrets(dir, []secret{{Name: "test", mode: 0o660}}, 0, true))
+
+	stat, err := os.Stat(path.Join(dir, "test"))
+	ok(t, err)
+	equals(t, os.FileMode(0o660), stat.Mode().Perm())
+}
