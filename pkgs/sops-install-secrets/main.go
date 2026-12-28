@@ -474,6 +474,10 @@ func writeSecrets(secretDir string, secrets []secret, keysGID int, userMode bool
 		if err := os.WriteFile(fp, []byte(secret.value), secret.mode); err != nil {
 			return fmt.Errorf("cannot write %s: %w", fp, err)
 		}
+		// os.WriteFile applies the umask to the mode
+		if err := os.Chmod(fp, secret.mode); err != nil {
+			return fmt.Errorf("cannot change mode of '%s' to %o: %w", fp, secret.mode, err)
+		}
 		if !userMode {
 			if err := os.Chown(fp, secret.owner, secret.group); err != nil {
 				return fmt.Errorf("cannot change owner/group of '%s' to %d/%d: %w", fp, secret.owner, secret.group, err)
