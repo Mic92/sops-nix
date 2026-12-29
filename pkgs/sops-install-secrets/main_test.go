@@ -380,6 +380,43 @@ func TestAgeWithSSHKeyCmd(t *testing.T) {
 	testInstallSecret(t, testdir, &m)
 }
 
+func TestAgeWithKeyCmd(t *testing.T) {
+	assets := testAssetPath()
+
+	testdir := newTestDir(t)
+	defer testdir.Remove()
+
+	target := path.Join(testdir.path, "existing-target")
+	file, err := os.Create(target)
+	ok(t, err)
+	_ = file.Close()
+
+	nobody := "nobody"
+	nogroup := "nogroup"
+	s := secret{
+		Name:         "test",
+		Key:          "test_key",
+		Owner:        &nobody,
+		Group:        &nogroup,
+		SopsFile:     path.Join(assets, "secrets.yaml"),
+		Path:         target,
+		Mode:         "0400",
+		RestartUnits: []string{"affected-service"},
+		ReloadUnits:  []string{"affected-reload-service"},
+	}
+
+	m := manifest{
+		Secrets:           []secret{s},
+		SecretsMountPoint: testdir.secretsPath,
+		SymlinkPath:       testdir.symlinkPath,
+		AgeKeyCmd:         fmt.Sprintf("cat %s", path.Join(assets, "age-keys.txt")),
+	}
+
+	// Do not let later tests decrypt their secrets with this command.
+	defer func() { _ = os.Unsetenv("SOPS_AGE_KEY_CMD") }()
+	testInstallSecret(t, testdir, &m)
+}
+
 func TestAll(t *testing.T) {
 	// we can't test in parallel because we rely on GNUPGHOME environment variable
 	testGPG(t)

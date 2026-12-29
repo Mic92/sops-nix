@@ -290,6 +290,17 @@ in
         '';
       };
 
+      keyCmd = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = ''
+          Command that outputs the age private key used for sops decryption.
+
+          sops runs the command without a shell each time it tries an age recipient
+          and sets `SOPS_AGE_RECIPIENT` to that recipient.
+        '';
+      };
+
       generateKey = lib.mkOption {
         type = lib.types.bool;
         default = false;
@@ -387,6 +398,7 @@ in
               cfg.gnupg.home != null
               || cfg.gnupg.sshKeyPaths != [ ]
               || cfg.age.keyFile != null
+              || cfg.age.keyCmd != null
               || cfg.age.sshKeyFile != null
               || cfg.age.sshKeyCmd != null
               || cfg.age.sshKeyPaths != [ ];

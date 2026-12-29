@@ -98,6 +98,7 @@ let
         gnupgHome = cfg.gnupg.home;
         sshKeyPaths = cfg.gnupg.sshKeyPaths;
         ageKeyFile = cfg.age.keyFile;
+        ageKeyCmd = cfg.age.keyCmd;
         ageSshKeyFile = cfg.age.sshKeyFile;
         ageSshKeyCmd = cfg.age.sshKeyCmd;
         ageSshKeyPaths = cfg.age.sshKeyPaths;
@@ -251,6 +252,17 @@ in
         '';
       };
 
+      keyCmd = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = ''
+          Command that outputs the age private key used for sops decryption.
+
+          sops runs the command without a shell each time it tries an age recipient
+          and sets `SOPS_AGE_RECIPIENT` to that recipient.
+        '';
+      };
+
       plugins = lib.mkOption {
         type = lib.types.listOf lib.types.package;
         default = [ ];
@@ -354,6 +366,7 @@ in
           || cfg.gnupg.sshKeyPaths != [ ]
           || cfg.gnupg.qubes-split-gpg.enable == true
           || cfg.age.keyFile != null
+          || cfg.age.keyCmd != null
           || cfg.age.sshKeyFile != null
           || cfg.age.sshKeyCmd != null
           || cfg.age.sshKeyPaths != [ ];
