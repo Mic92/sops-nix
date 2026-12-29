@@ -293,6 +293,25 @@ in
     '';
   };
 
+  age-key-cmd = testers.runNixOSTest {
+    name = "sops-age-key-cmd";
+    nodes.machine =
+      { pkgs, ... }:
+      {
+        imports = [ ../modules/sops ];
+        sops = {
+          defaultSopsFile = testAssets + "/secrets.yaml";
+          secrets.test_key = { };
+          age.keyCmd = "${pkgs.coreutils}/bin/cat ${testAssets + "/age-keys.txt"}";
+        };
+      };
+
+    testScript = ''
+      start_all()
+      machine.succeed("cat /run/secrets/test_key | grep -q test_value")
+    '';
+  };
+
   pgp-keys = testers.runNixOSTest {
     name = "sops-pgp-keys";
     nodes.server =

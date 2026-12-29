@@ -15,6 +15,7 @@ writeTextFile {
       gnupgHome = cfg.gnupg.home;
       sshKeyPaths = cfg.gnupg.sshKeyPaths;
       ageKeyFile = cfg.age.keyFile;
+      ageKeyCmd = cfg.age.keyCmd;
       ageSshKeyFile = cfg.age.sshKeyFile;
       ageSshKeyCmd = cfg.age.sshKeyCmd;
       ageSshKeyPaths = cfg.age.sshKeyPaths;

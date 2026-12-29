@@ -80,6 +80,7 @@ type manifest struct {
 	SSHKeyPaths             []string          `json:"sshKeyPaths"`
 	GnupgHome               string            `json:"gnupgHome"`
 	AgeKeyFile              string            `json:"ageKeyFile"`
+	AgeKeyCmd               string            `json:"ageKeyCmd"`
 	AgeSSHKeyFile           string            `json:"ageSshKeyFile"`
 	AgeSSHKeyCmd            string            `json:"ageSshKeyCmd"`
 	AgeSSHKeyPaths          []string          `json:"ageSshKeyPaths"`
@@ -1443,6 +1444,13 @@ func installSecrets(args []string) error {
 			if err != nil {
 				return fmt.Errorf("cannot write key to age file: %w", err)
 			}
+		}
+	}
+
+	if manifest.AgeKeyCmd != "" {
+		err = os.Setenv("SOPS_AGE_KEY_CMD", manifest.AgeKeyCmd)
+		if err != nil {
+			return err
 		}
 	}
 

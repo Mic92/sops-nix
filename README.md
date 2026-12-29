@@ -1015,6 +1015,27 @@ will return the SSH private file contents:
 }
 ```
 
+## Get the Age key from a command
+
+`sops.age.keyCmd` runs a command that prints the private Age key, so the key
+does not have to be stored unencrypted on disk. On NixOS, for example,
+`systemd-creds` can decrypt a key that was sealed with the TPM:
+
+```nix
+{
+  sops.defaultSopsFile = ./secrets/example.yaml;
+  sops.age.keyCmd = "${config.systemd.package}/bin/systemd-creds decrypt /var/lib/sops-nix/key.cred -";
+}
+```
+
+The command is not run in a shell and should use absolute paths. It also runs at
+boot, or at login with Home Manager, where it may not be able to ask for user
+input.
+
+Sops can run the command several times during one activation. It sets
+`SOPS_AGE_RECIPIENT` to the recipient it is trying to decrypt for, so the
+command can print a different key for each recipient.
+
 ## Share secrets between different users
 
 Secrets can be shared between different users by creating different files
